@@ -1,0 +1,431 @@
+:root {
+    --sidebar-bg: #2c3e50;
+    --sidebar-active: #34495e;
+    --main-bg: #ecf0f1;
+    --card-bg: #ffffff;
+    --text-dark: #2c3e50;
+    --text-light: #ffffff;
+    --accent-green: #27ae60;
+    --accent-blue: #3498db;
+    --border-color: #bdc3c7;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--main-bg);
+    color: var(--text-dark);
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+    width: 280px;
+    background-color: var(--sidebar-bg);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1rem;
+}
+
+.sidebar-header h1 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 3rem;
+    padding-left: 1rem;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+}
+
+.nav-item {
+    padding: 1rem 1.5rem;
+    color: var(--text-light);
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+    font-size: 1rem;
+}
+
+.nav-item:hover {
+    background-color: var(--sidebar-active);
+}
+
+.nav-item.active {
+    background-color: var(--sidebar-active);
+    border-left: 4px solid var(--text-light);
+}
+
+/* Sensor Sync Toggle */
+.sensor-sync {
+    margin-top: auto;
+    padding: 1rem;
+}
+
+.sync-label {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.toggle-switch {
+    position: relative;
+    margin-bottom: 0.5rem;
+}
+
+.toggle-input {
+    display: none;
+}
+
+.toggle-label {
+    display: block;
+    width: 200px;
+    height: 40px;
+    background-color: var(--main-bg);
+    border-radius: 25px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 90px;
+    height: 32px;
+    background-color: var(--accent-green);
+    border-radius: 20px;
+    transition: transform 0.3s;
+}
+
+.toggle-input:checked + .toggle-label .toggle-slider {
+    transform: translateX(106px);
+    background-color: var(--border-color);
+}
+
+.toggle-status {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 1rem;
+    font-size: 0.85rem;
+}
+
+/* ========== MAIN CONTENT ========== */
+.main-content {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+}
+
+.content-section {
+    display: none;
+}
+
+.content-section.active {
+    display: block;
+}
+
+/* ========== CLIMA WIDGET ========== */
+.clima-widget {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.clima-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.clima-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem;
+}
+
+.clima-icon {
+    width: 120px;
+    height: 120px;
+    background-color: #95a5a6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+}
+
+.clima-temp {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.temp-value {
+    font-size: 5rem;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.temp-label {
+    font-size: 1.2rem;
+    color: var(--text-dark);
+    margin-top: 0.5rem;
+}
+
+/* ========== DATA TABLE ========== */
+.data-table {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead tr {
+    border-bottom: 2px solid var(--border-color);
+}
+
+th {
+    text-align: left;
+    padding: 1rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+}
+
+td {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* ========== SENSOR CHARTS ========== */
+.sensor-charts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+}
+
+.chart-card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.chart-content {
+    width: 300px;
+    height: 300px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-label {
+    text-align: center;
+}
+
+.chart-label p {
+    margin: 0.5rem 0;
+}
+
+.chart-source {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    text-transform: uppercase;
+}
+
+/* ========== CALENDARIO FORM ========== */
+.calendario-container {
+    max-width: 1200px;
+}
+
+.calendario-form {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+}
+
+.calendario-form h2 {
+    margin-bottom: 2rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.date-inputs {
+    display: flex;
+    gap: 1rem;
+}
+
+.date-input,
+.time-input,
+.frequency-select {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    font-size: 1rem;
+    background-color: #e8e8e8;
+}
+
+.frequency-select {
+    width: 100%;
+    cursor: pointer;
+}
+
+.time-input {
+    width: 100%;
+}
+
+.date-input::placeholder,
+.time-input::placeholder {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.btn-guardar {
+    background-color: var(--accent-blue);
+    color: var(--text-light);
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 1rem;
+}
+
+.btn-guardar:hover {
+    background-color: #2980b9;
+}
+
+/* ========== NOTIFICATION TOAST ========== */
+.notification-toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background-color: var(--sidebar-bg);
+    color: var(--text-light);
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transform: translateY(200px);
+    opacity: 0;
+    transition: all 0.3s ease-in-out;
+    z-index: 1000;
+    max-width: 350px;
+}
+
+.notification-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.notification-toast.success {
+    background-color: var(--accent-green);
+}
+
+.notification-toast.error {
+    background-color: #e74c3c;
+}
+
+.notification-toast.warning {
+    background-color: #f39c12;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 1rem;
+    }
+
+    .sensor-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .date-inputs {
+        flex-direction: column;
+    }
+
+    .clima-content {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .clima-temp {
+        align-items: center;
+    }
+}
+
+/* Estado badges */
+.status-badge {
+    padding: 0.35rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-activo {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-pendiente {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-completado {
+    background-color: #cce5ff;
+    color: #004085;
+}

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Sistema de Monitoreo de Orquídeas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Admin</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item" data-section="calendario">Calendario</a>
+                <a href="#" class="nav-item active" data-section="metricas">Métricas</a>
+            </nav>
+            <div class="sensor-sync">
+                <label class="sync-label">Sincronizar sensores</label>
+                <div class="toggle-switch">
+                    <input type="checkbox" id="sensorToggle" class="toggle-input">
+                    <label for="sensorToggle" class="toggle-label">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-status">
+                    <span class="status-on">On</span>
+                    <span class="status-off">Off</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sección Métricas -->
+            <section id="metricas-section" class="content-section active">
+                <!-- Clima Widget -->
+                <div class="clima-widget">
+                    <div class="clima-header">
+                        <h2>clima</h2>
+                    </div>
+                    <div class="clima-content">
+                        <div class="clima-icon" id="climaIcon">
+                            <!-- Icon will be dynamically inserted -->
+                        </div>
+                        <div class="clima-temp">
+                            <span class="temp-value" id="tempValue">--</span>
+                            <span class="temp-label">temperatura</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Registros -->
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>horas</th>
+                                <th>frecuencia</th>
+                                <th>estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <!-- Datos se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Gráficos de Sensores -->
+                <div class="sensor-charts">
+                    <div class="chart-card">
+                        <div class="chart-content">
+                            <canvas id="tempChart"></canvas>
+                        </div>
+                        <div class="chart-label">
+                            <p>temperatura</p>
+                            <p class="chart-source">NODE-RED</p>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-content">
+                            <canvas id="humidityChart"></canvas>
+                        </div>
+                        <div class="chart-label">
+                            <p>Humedad</p>
+                            <p class="chart-source">node-red</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Calendario -->
+            <section id="calendario-section" class="content-section">
+                <div class="calendario-container">
+                    <div class="calendario-form">
+                        <h2>Programar Riego</h2>
+                        
+                        <div class="form-group">
+                            <label>Día</label>
+                            <div class="date-inputs">
+                                <input type="date" id="fechaDesde" class="date-input" placeholder="desde">
+                                <input type="date" id="fechaHasta" class="date-input" placeholder="Hasta">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Hora</label>
+                            <input type="time" id="horaRiego" class="time-input" placeholder="rango de hora">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Frecuencia</label>
+                            <select id="frecuenciaRiego" class="frequency-select">
+                                <option value="diaria">Diaria</option>
+                                <option value="cada2dias">Cada 2 días</option>
+                                <option value="cada3dias">Cada 3 días</option>
+                                <option value="semanal">Semanal (cada 7 días)</option>
+                                <option value="quincenal">Quincenal (cada 15 días)</option>
+                                <option value="mensual">Mensual</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-guardar" id="btnGuardarRiego">Guardar Calendario</button>
+                    </div>
+
+                    <!-- Tabla de Calendario -->
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>fecha</th>
+                                    <th>hora</th>
+                                    <th>frecuencia</th>
+                                    <th>estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="calendarioTableBody">
+                                <!-- Datos se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="notification-toast">
+        <span id="notificationMessage"></span>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/calendario.js"></script>
+    <script src="js/metricas.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
