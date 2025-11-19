@@ -1,289 +1,185 @@
-// Módulo para gestionar el calendario de riego
-const Calendario = {
-    calendarios: [],
-    notificationInterval: null,
 
-    // Inicializar módulo
-    async init() {
-        this.setupEventListeners();
-        await this.cargarCalendarios();
-        this.iniciarNotificaciones();
-    },
+let listaCalendarios = [];
 
-    // Configurar event listeners
-    setupEventListeners() {
-        const btnGuardar = document.getElementById('btnGuardarRiego');
-        if (btnGuardar) {
-            btnGuardar.addEventListener('click', () => this.guardarCalendario());
-        }
-    },
 
-    // Cargar calendarios desde la API
-    async cargarCalendarios() {
-        try {
-            const data = await API.obtenerCalendarios();
-            this.calendarios = data || this.getMockCalendarios();
-            this.renderTabla();
-        } catch (error) {
-            handleApiError(error, 'Error al cargar calendarios');
-            this.calendarios = this.getMockCalendarios();
-            this.renderTabla();
-        }
-    },
+// mostrar datos al cargar la pagina
+function iniciarCalendario() {
+    
+    const botonGuardar = document.getElementById('btnGuardarRiego');
+    botonGuardar.addEventListener('click', guardarNuevoCalendario);
 
-    // Datos de prueba
-    getMockCalendarios() {
-        return [
-            {
-                id: 1,
-                fecha: '2025-11-10',
-                hora: '08:00',
-                frecuencia: 'Diaria',
-                estado: 'activo'
-            },
-            {
-                id: 2,
-                fecha: '2025-11-10',
-                hora: '18:00',
-                frecuencia: 'Diaria',
-                estado: 'activo'
-            },
-            {
-                id: 3,
-                fecha: '2025-11-12',
-                hora: '10:00',
-                frecuencia: 'Cada 2 días',
-                estado: 'pendiente'
-            }
-        ];
-    },
+    
+    mostrarTablaCalendarios();
+}
 
-    // Guardar nuevo calendario
-    async guardarCalendario() {
-        const fechaDesde = document.getElementById('fechaDesde').value;
-        const fechaHasta = document.getElementById('fechaHasta').value;
-        const horaRiego = document.getElementById('horaRiego').value;
-        const frecuencia = document.getElementById('frecuenciaRiego').value;
 
-        // Validaciones
-        if (!fechaDesde || !fechaHasta || !horaRiego || !frecuencia) {
-            showNotification('Por favor complete todos los campos', 'warning');
-            return;
-        }
+// guardar nuevo registro
+function guardarNuevoCalendario() {
+    
+    const fechaDesde = document.getElementById('fechaDesde').value;
+    const fechaHasta = document.getElementById('fechaHasta').value;
+    const frecuenciaHora = document.getElementById('frecuenciaHora').value;
 
-        if (new Date(fechaDesde) > new Date(fechaHasta)) {
-            showNotification('La fecha de inicio debe ser anterior a la fecha de fin', 'error');
-            return;
-        }
-
-        // Convertir el valor de frecuencia a texto legible
-        const frecuenciaTexto = this.getFrecuenciaTexto(frecuencia);
-
-        const nuevoCalendario = {
-            fechaInicio: fechaDesde,
-            fechaFin: fechaHasta,
-            hora: horaRiego,
-            frecuencia: frecuenciaTexto,
-            frecuenciaValor: frecuencia, // Para cálculos internos
-            estado: 'activo'
-        };
-
-        try {
-            const resultado = await API.crearCalendario(nuevoCalendario);
-            
-            if (resultado) {
-                showNotification('✓ Calendario guardado exitosamente', 'success');
-                await this.cargarCalendarios();
-                this.limpiarFormulario();
-            }
-        } catch (error) {
-            // Si falla la API, agregar localmente para pruebas
-            const calendarioLocal = {
-                id: Date.now(),
-                fecha: fechaDesde,
-                hora: horaRiego,
-                frecuencia: frecuenciaTexto,
-                estado: 'activo'
-            };
-            this.calendarios.push(calendarioLocal);
-            this.renderTabla();
-            showNotification('✓ Calendario guardado (modo local)', 'success');
-            this.limpiarFormulario();
-        }
-    },
-
-    // Convertir valor de frecuencia a texto legible
-    getFrecuenciaTexto(valor) {
-        const frecuencias = {
-            'diaria': 'Diaria',
-            'cada2dias': 'Cada 2 días',
-            'cada3dias': 'Cada 3 días',
-            'semanal': 'Semanal',
-            'quincenal': 'Quincenal',
-            'mensual': 'Mensual'
-        };
-        return frecuencias[valor] || 'Diaria';
-    },
-
-    // Limpiar formulario
-    limpiarFormulario() {
-        document.getElementById('fechaDesde').value = '';
-        document.getElementById('fechaHasta').value = '';
-        document.getElementById('horaRiego').value = '';
-        document.getElementById('frecuenciaRiego').value = 'diaria';
-    },
-
-    // Calcular todas las fechas de riego según la frecuencia
-    calcularFechasRiego(fechaInicio, fechaFin, frecuenciaValor) {
-        const fechas = [];
-        const inicio = new Date(fechaInicio + 'T00:00:00');
-        const fin = new Date(fechaFin + 'T00:00:00');
-        
-        // Determinar el intervalo en días según la frecuencia
-        const intervalos = {
-            'diaria': 1,
-            'cada2dias': 2,
-            'cada3dias': 3,
-            'semanal': 7,
-            'quincenal': 15,
-            'mensual': 30
-        };
-        
-        const intervalo = intervalos[frecuenciaValor] || 1;
-        
-        // Generar todas las fechas
-        let fechaActual = new Date(inicio);
-        while (fechaActual <= fin) {
-            fechas.push(new Date(fechaActual));
-            fechaActual.setDate(fechaActual.getDate() + intervalo);
-        }
-        
-        return fechas;
-    },
-
-    // Renderizar tabla de calendarios
-    renderTabla() {
-        const tbody = document.getElementById('calendarioTableBody');
-        if (!tbody) return;
-
-        tbody.innerHTML = '';
-
-        this.calendarios.forEach(calendario => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${this.formatearFecha(calendario.fecha)}</td>
-                <td>${calendario.hora}</td>
-                <td>${calendario.frecuencia}</td>
-                <td><span class="status-badge status-${calendario.estado}">${this.capitalizar(calendario.estado)}</span></td>
-            `;
-            tbody.appendChild(row);
-        });
-    },
-
-    // Formatear fecha
-    formatearFecha(fecha) {
-        const date = new Date(fecha + 'T00:00:00');
-        return date.toLocaleDateString('es-ES', { 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
-        });
-    },
-
-    // Capitalizar primera letra
-    capitalizar(str) {
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    },
-
-    // Iniciar sistema de notificaciones
-    iniciarNotificaciones() {
-        // Verificar notificaciones cada minuto
-        this.notificationInterval = setInterval(() => {
-            this.verificarRiegos();
-        }, 60000);
-
-        // Verificar inmediatamente
-        this.verificarRiegos();
-    },
-
-    // Verificar si hay riegos pendientes
-    verificarRiegos() {
-        const ahora = new Date();
-        const horaActual = `${ahora.getHours().toString().padStart(2, '0')}:${ahora.getMinutes().toString().padStart(2, '0')}`;
-        const fechaActual = ahora.toISOString().split('T')[0];
-
-        this.calendarios.forEach(calendario => {
-            if (calendario.estado === 'activo') {
-                // Verificar si hoy corresponde riego según la frecuencia
-                const debeRegarHoy = this.verificarFrecuencia(
-                    calendario.fecha,
-                    calendario.fechaFin || calendario.fecha,
-                    fechaActual,
-                    calendario.frecuenciaValor || 'diaria'
-                );
-
-                if (debeRegarHoy && calendario.hora === horaActual) {
-                    this.enviarNotificacionRiego(calendario);
-                }
-            }
-        });
-    },
-
-    // Verificar si corresponde riego hoy según la frecuencia
-    verificarFrecuencia(fechaInicio, fechaFin, fechaActual, frecuenciaValor) {
-        const inicio = new Date(fechaInicio + 'T00:00:00');
-        const fin = new Date(fechaFin + 'T00:00:00');
-        const actual = new Date(fechaActual + 'T00:00:00');
-
-        // Verificar que estemos dentro del rango
-        if (actual < inicio || actual > fin) {
-            return false;
-        }
-
-        // Calcular días desde el inicio
-        const diffTime = actual - inicio;
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-        // Determinar el intervalo según la frecuencia
-        const intervalos = {
-            'diaria': 1,
-            'cada2dias': 2,
-            'cada3dias': 3,
-            'semanal': 7,
-            'quincenal': 15,
-            'mensual': 30
-        };
-
-        const intervalo = intervalos[frecuenciaValor] || 1;
-
-        // Verificar si hoy corresponde riego
-        return diffDays % intervalo === 0;
-    },
-
-    // Enviar notificación de riego
-    enviarNotificacionRiego(calendario) {
-        showNotification(`💧 Es hora de regar las orquídeas (${calendario.hora})`, 'success');
-        
-        // Intentar notificación del navegador si está permitido
-        if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('Recordatorio de Riego', {
-                body: `Es hora de regar las orquídeas a las ${calendario.hora}`,
-                icon: '/icon.png' // Agregar un icono si lo tienes
-            });
-        }
-    },
-
-    // Solicitar permisos de notificación
-    solicitarPermisosNotificacion() {
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
-    },
-
-    // Detener notificaciones
-    destroy() {
-        if (this.notificationInterval) {
-            clearInterval(this.notificationInterval);
-        }
+    
+    if (!fechaDesde || !fechaHasta || !frecuenciaHora) {
+        mostrarNotificacion('Por favor completa todos los campos', 'warning');
+        return; 
     }
-};
+
+    // validacion de fechas
+    const fechaInicio = new Date(fechaDesde);
+    const fechaFin = new Date(fechaHasta);
+
+    if (fechaInicio > fechaFin) {
+        mostrarNotificacion('La fecha de inicio debe ser antes de la fecha final', 'error');
+        return; 
+    }
+
+    // encadenanamiento valor + hora(s)
+    let textoFrecuencia = frecuenciaHora + ' hora';
+    if (frecuenciaHora > 1) {
+        textoFrecuencia = frecuenciaHora + ' horas';
+    }
+
+    // nuevo calendario
+    const nuevoCalendario = {
+        id: Date.now(), 
+        fechaRegistro: obtenerFechaHoy(),
+        fechaDesde: fechaDesde,
+        fechaHasta: fechaHasta,
+        frecuencia: textoFrecuencia,
+        activo: true 
+    };
+ 
+    listaCalendarios.push(nuevoCalendario);
+
+     
+    mostrarTablaCalendarios();
+
+    
+    limpiarFormularioCalendario();
+
+     
+    mostrarNotificacion('✓ Calendario guardado exitosamente', 'success');
+}
+
+// mostrar calendarios en la tabla
+function mostrarTablaCalendarios() {
+     
+    const tbody = document.getElementById('calendarioTableBody');
+
+
+    tbody.innerHTML = '';
+
+    
+    if (listaCalendarios.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-state">No hay calendarios programados</td>
+            </tr>
+        `;
+        return;
+    }
+
+    // crear una fila por cada calendario
+    for (let i = 0; i < listaCalendarios.length; i++) {
+        const calendario = listaCalendarios[i];
+
+         
+        const fila = document.createElement('tr');
+
+        // id para el boton on/off
+        const idBoton = 'status-' + calendario.id;
+
+        // ver si esta encendido 
+        let checkedTexto = '';
+        if (calendario.activo === true) {
+            checkedTexto = 'checked';
+        }
+
+        // llenar la fila 
+        fila.innerHTML = `
+            <td>${convertirFechaLarga(calendario.fechaRegistro)}</td>
+            <td>${convertirFechaCorta(calendario.fechaDesde)}</td>
+            <td>${convertirFechaCorta(calendario.fechaHasta)}</td>
+            <td>${calendario.frecuencia}</td>
+            <td class="td-toggle">
+                <div class="status-toggle">
+                    <input type="checkbox" id="${idBoton}" class="status-input" ${checkedTexto}>
+                    <label for="${idBoton}" class="status-label">
+                        <span class="status-slider"></span>
+                    </label>
+                </div>
+            </td>
+            <td class="td-toggle">
+            </td>
+        `;
+
+        
+        tbody.appendChild(fila);
+    }
+}
+
+ 
+function limpiarFormularioCalendario() {
+    document.getElementById('fechaDesde').value = '';
+    document.getElementById('fechaHasta').value = '';
+    document.getElementById('frecuenciaHora').value = '1';
+}
+
+// obtener fecha de hoy
+function obtenerFechaHoy() {
+    const hoy = new Date();
+    const año = hoy.getFullYear();
+    const mes = hoy.getMonth() + 1;
+    const dia = hoy.getDate();
+
+    // agregar cero si es menor a 10 (ejemplo: 5 -> 05)
+    let mesTexto = mes.toString();
+    if (mes < 10) {
+        mesTexto = '0' + mes;
+    }
+
+    let diaTexto = dia.toString();
+    if (dia < 10) {
+        diaTexto = '0' + dia;
+    }
+
+    return año + '-' + mesTexto + '-' + diaTexto;
+}
+
+// convertir fecha a texto  
+function convertirFechaLarga(fecha) {
+    if (!fecha) return '';
+
+    // separar la fecha  
+    const partes = fecha.split('-');
+    const año = partes[0];
+    const mes = partes[1];
+    const dia = partes[2];
+
+    
+    const meses = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+    ];
+
+    // convertir numero de mes a nombre  
+    const numeroMes = parseInt(mes);
+    const nombreMes = meses[numeroMes - 1];
+
+    return dia + ' de ' + nombreMes + ' ' + año;
+}
+
+// convertir fecha a formato corto 
+function convertirFechaCorta(fecha) {
+    if (!fecha) return '';
+
+    // separar la fecha   
+    const partes = fecha.split('-');
+    const año = partes[0];
+    const mes = partes[1];
+    const dia = partes[2];
+
+    return dia + '-' + mes + '-' + año;
+}

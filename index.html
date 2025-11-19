@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="container">
-        <!-- Sidebar -->
+   
         <aside class="sidebar">
             <div class="sidebar-header">
                 <h1>Admin</h1>
@@ -19,74 +19,84 @@
             </nav>
             <div class="sensor-sync">
                 <label class="sync-label">Sincronizar sensores</label>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="sensorToggle" class="toggle-input">
-                    <label for="sensorToggle" class="toggle-label">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="toggle-status">
-                    <span class="status-on">On</span>
-                    <span class="status-off">Off</span>
+                <div class="toggle-container">
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="sensorToggle" class="toggle-input">
+                        <label for="sensorToggle" class="toggle-label">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-status">
+                        <span class="status-text status-on">On</span>
+                        <span class="status-text status-off">Off</span>
+                    </div>
                 </div>
             </div>
         </aside>
 
-        <!-- Main Content -->
+         
         <main class="main-content">
-            <!-- Sección Métricas -->
-            <section id="metricas-section" class="content-section active">
-                <!-- Clima Widget -->
-                <div class="clima-widget">
-                    <div class="clima-header">
-                        <h2>clima</h2>
-                    </div>
-                    <div class="clima-content">
-                        <div class="clima-icon" id="climaIcon">
-                            <!-- Icon will be dynamically inserted -->
-                        </div>
-                        <div class="clima-temp">
-                            <span class="temp-value" id="tempValue">--</span>
-                            <span class="temp-label">temperatura</span>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Tabla de Registros -->
+            <section id="metricas-section" class="content-section active">
+                <!-- Tabla de Métricas -->
                 <div class="data-table">
                     <table>
                         <thead>
                             <tr>
-                                <th>Usuario</th>
-                                <th>horas</th>
-                                <th>frecuencia</th>
-                                <th>estado</th>
+                                <th>temperatura</th>
+                                <th>humedad</th>
+                                <th>fecha de registro</th>
+                                <th>Hora de registro</th>
                             </tr>
                         </thead>
                         <tbody id="dataTableBody">
-                            <!-- Datos se cargarán dinámicamente -->
+                            <!-- Datos dinámicamente -->
+                            <tr>
+                                <td>22.6 C</td>
+                                <td>50.6 %</td>
+                                <td>18-11-2025</td>
+                                <td>20:30:11</td>
+                            </tr>
+                            <tr>
+                                <td>22.6 C</td>
+                                <td>50.6 %</td>
+                                <td>18-11-2025</td>
+                                <td>20:30:11</td>
+                            </tr>
+                            <tr>
+                                <td>22.6 C</td>
+                                <td>50.6 %</td>
+                                <td>18-11-2025</td>
+                                <td>20:30:11</td>
+                            </tr>
+                            <tr>
+                                <td>22.6 C</td>
+                                <td>50.6 %</td>
+                                <td>18-11-2025</td>
+                                <td>20:30:11</td>
+                            </tr>
+                            <tr>
+                                <td>22.6 C</td>
+                                <td>50.6 %</td>
+                                <td>18-11-2025</td>
+                                <td>20:30:11</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Gráficos de Sensores -->
+                <!-- Gráficos de sensores -->
                 <div class="sensor-charts">
                     <div class="chart-card">
                         <div class="chart-content">
                             <canvas id="tempChart"></canvas>
-                        </div>
-                        <div class="chart-label">
-                            <p>temperatura</p>
-                            <p class="chart-source">NODE-RED</p>
+                            <div class="chart-overlay-text">Utima temperatura geristrada</div>
                         </div>
                     </div>
                     <div class="chart-card">
                         <div class="chart-content">
                             <canvas id="humidityChart"></canvas>
-                        </div>
-                        <div class="chart-label">
-                            <p>Humedad</p>
-                            <p class="chart-source">node-red</p>
+                            <div class="chart-overlay-text">ultima humedad registrada</div>
                         </div>
                     </div>
                 </div>
@@ -95,50 +105,215 @@
             <!-- Sección Calendario -->
             <section id="calendario-section" class="content-section">
                 <div class="calendario-container">
+                    <!-- Formulario Programar Riego -->
                     <div class="calendario-form">
-                        <h2>Programar Riego</h2>
-                        
-                        <div class="form-group">
-                            <label>Día</label>
-                            <div class="date-inputs">
-                                <input type="date" id="fechaDesde" class="date-input" placeholder="desde">
-                                <input type="date" id="fechaHasta" class="date-input" placeholder="Hasta">
+                        <div class="form-group-day">
+                            <label class="form-label">Día</label>
+                            <div class="day-row">
+                                <div class="day-input-wrapper">
+                                    <label class="day-sublabel">desde</label>
+                                    <input type="date" id="fechaDesde" class="date-input">
+                                </div>
+                                <div class="day-input-wrapper">
+                                    <label class="day-sublabel">hasta</label>
+                                    <input type="date" id="fechaHasta" class="date-input">
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label>Hora</label>
-                            <input type="time" id="horaRiego" class="time-input" placeholder="rango de hora">
-                        </div>
-
-                        <div class="form-group">
-                            <label>Frecuencia</label>
-                            <select id="frecuenciaRiego" class="frequency-select">
-                                <option value="diaria">Diaria</option>
-                                <option value="cada2dias">Cada 2 días</option>
-                                <option value="cada3dias">Cada 3 días</option>
-                                <option value="semanal">Semanal (cada 7 días)</option>
-                                <option value="quincenal">Quincenal (cada 15 días)</option>
-                                <option value="mensual">Mensual</option>
+                        <div class="form-group-frequency">
+                            <label class="form-label">Frecuencia (hora)</label>
+                            <select id="frecuenciaHora" class="frequency-select">
+                                <option value="1">1 hora</option>
+                                <option value="2">2 horas</option>
+                                <option value="3">3 horas</option>
+                                <option value="4">4 horas</option>
                             </select>
                         </div>
 
-                        <button class="btn-guardar" id="btnGuardarRiego">Guardar Calendario</button>
+                        <button class="btn-guardar" id="btnGuardarRiego">Guardar</button>
                     </div>
 
-                    <!-- Tabla de Calendario -->
-                    <div class="data-table">
+                    <!-- Tabla Fecha Rango -->
+                    <div class="data-table fecha-rango-table">
                         <table>
                             <thead>
-                                <tr>
-                                    <th>fecha</th>
-                                    <th>hora</th>
-                                    <th>frecuencia</th>
-                                    <th>estado</th>
+                                <tr class="header-main">
+                                    <th rowspan="2">Fecha de registro</th>
+                                    <th colspan="2" class="header-center">Fecha Rango</th>
+                                    <th rowspan="2">frecuencia en horas</th>
+                                    <th colspan="2" class="header-center header-estado">Estado</th>
+                                </tr>
+                                <tr class="header-sub">
+                                    <th>Desde</th>
+                                    <th>hasta</th>
+                                    <th>on</th>
+                                    <th>off</th>
                                 </tr>
                             </thead>
                             <tbody id="calendarioTableBody">
-                                <!-- Datos se cargarán dinámicamente -->
+                                <!-- Datos dinámicamente -->
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status1" class="status-input">
+                                            <label for="status1" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                        <!-- Columna off (vacía, el toggle se mueve entre on y off) -->
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status2" class="status-input" checked>
+                                            <label for="status2" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status3" class="status-input" checked>
+                                            <label for="status3" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status4" class="status-input">
+                                            <label for="status4" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status5" class="status-input">
+                                            <label for="status5" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status6" class="status-input" checked>
+                                            <label for="status6" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status7" class="status-input" checked>
+                                            <label for="status7" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status8" class="status-input" checked>
+                                            <label for="status8" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status9" class="status-input" checked>
+                                            <label for="status9" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>18 de noviembre 2025</td>
+                                    <td>18-11-2025</td>
+                                    <td>25-11-2025</td>
+                                    <td>1 hora</td>
+                                    <td class="td-toggle">
+                                        <div class="status-toggle">
+                                            <input type="checkbox" id="status10" class="status-input" checked>
+                                            <label for="status10" class="status-label">
+                                                <span class="status-slider"></span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="td-toggle">
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -147,17 +322,22 @@
         </main>
     </div>
 
-    <!-- Notification Toast -->
+    <!-- Toast Notificaciones -->
     <div id="notificationToast" class="notification-toast">
         <span id="notificationMessage"></span>
     </div>
 
+    <!-- Librería Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Scripts del proyecto -->
     <script src="js/config.js"></script>
+    <script src="js/utilidades.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/weather.js"></script>
     <script src="js/charts.js"></script>
     <script src="js/calendario.js"></script>
     <script src="js/metricas.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/toggle-handler.js"></script>
 </body>
 </html>

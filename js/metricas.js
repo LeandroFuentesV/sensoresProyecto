@@ -1,250 +1,128 @@
-// Módulo para gestionar métricas y registros
-const Metricas = {
-    registros: [],
+// ========================================
+// MÉTRICAS DE SENSORES
+// ========================================
+// Este archivo maneja la tabla de temperatura y humedad
 
-    // Inicializar módulo
-    async init() {
-        await this.cargarRegistros();
-        this.iniciarActualizacionAutomatica();
-    },
+// Lista donde guardamos todos los registros de sensores
+let listaRegistros = [];
 
-    // Cargar registros desde la API
-    async cargarRegistros() {
-        try {
-            const data = await API.obtenerRegistros();
-            this.registros = data || this.getMockRegistros();
-            this.renderTabla();
-        } catch (error) {
-            handleApiError(error, 'Error al cargar registros');
-            this.registros = this.getMockRegistros();
-            this.renderTabla();
-        }
-    },
+// ========================================
+// FUNCIÓN PRINCIPAL - Se ejecuta al cargar la página
+// ========================================
+function iniciarMetricas() {
+    // Cargar los datos de ejemplo
+    cargarDatosDePrueba();
 
-    // Datos de prueba
-    getMockRegistros() {
-        return [
-            {
-                id: 1,
-                usuario: 'Admin',
-                horas: '08:00 - 20:00',
-                frecuencia: '1 hora',
-                estado: 'activo'
-            },
-            {
-                id: 2,
-                usuario: 'Sistema',
-                horas: '00:00 - 23:59',
-                frecuencia: '30 min',
-                estado: 'activo'
-            },
-            {
-                id: 3,
-                usuario: 'Usuario1',
-                horas: '09:00 - 18:00',
-                frecuencia: '2 horas',
-                estado: 'pendiente'
-            }
-        ];
-    },
+    // Mostrar los datos en la tabla
+    mostrarTablaMetricas();
 
-    // Renderizar tabla de registros
-    renderTabla() {
-        const tbody = document.getElementById('dataTableBody');
-        if (!tbody) return;
+    // Actualizar los datos cada 30 segundos
+    setInterval(function() {
+        cargarDatosDePrueba();
+        mostrarTablaMetricas();
+    }, 30000); // 30000 milisegundos = 30 segundos
+}
 
-        tbody.innerHTML = '';
+// ========================================
+// CARGAR DATOS DE PRUEBA
+// ========================================
+function cargarDatosDePrueba() {
+    // LIMPIAR la lista para empezar de nuevo
+    listaRegistros = [];
 
-        this.registros.forEach(registro => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${registro.usuario}</td>
-                <td>${registro.horas}</td>
-                <td>${registro.frecuencia}</td>
-                <td><span class="status-badge status-${registro.estado}">${this.capitalizar(registro.estado)}</span></td>
-            `;
-            tbody.appendChild(row);
-        });
-    },
+    // CREAR 10 registros de ejemplo
+    for (let i = 0; i < 10; i++) {
+        // Obtener la hora actual y restarle horas
+        const ahora = new Date();
+        ahora.setHours(ahora.getHours() - i);
 
-    // Capitalizar primera letra
-    capitalizar(str) {
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    },
+        // Generar temperatura aleatoria entre 20 y 25 grados
+        const temperatura = (20 + Math.random() * 5).toFixed(1);
 
-    // Iniciar actualización automática
-    iniciarActualizacionAutomatica() {
-        // Actualizar cada 30 segundos
-        setInterval(() => {
-            this.cargarRegistros();
-        }, 30000);
-    },
+        // Generar humedad aleatoria entre 45% y 60%
+        const humedad = (45 + Math.random() * 15).toFixed(1);
 
-    // Obtener estadísticas
-    obtenerEstadisticas() {
-        const total = this.registros.length;
-        const activos = this.registros.filter(r => r.estado === 'activo').length;
-        const pendientes = this.registros.filter(r => r.estado === 'pendiente').length;
+        // Obtener la fecha del registro
+        const año = ahora.getFullYear();
+        const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+        const dia = String(ahora.getDate()).padStart(2, '0');
+        const fechaRegistro = año + '-' + mes + '-' + dia;
 
-        return {
-            total,
-            activos,
-            pendientes,
-            porcentajeActivos: total > 0 ? (activos / total * 100).toFixed(1) : 0
+        // Obtener la hora del registro
+        const horas = String(ahora.getHours()).padStart(2, '0');
+        const minutos = String(ahora.getMinutes()).padStart(2, '0');
+        const segundos = String(ahora.getSeconds()).padStart(2, '0');
+        const horaRegistro = horas + ':' + minutos + ':' + segundos;
+
+        // CREAR el registro
+        const registro = {
+            id: i + 1,
+            temperatura: temperatura,
+            humedad: humedad,
+            fechaRegistro: fechaRegistro,
+            horaRegistro: horaRegistro
         };
-    },
 
-    // Exportar datos a CSV
-    exportarCSV() {
-        const csvContent = this.convertirACSV();
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        
-        link.setAttribute('href', url);
-        link.setAttribute('download', `metricas_${new Date().toISOString().split('T')[0]}.csv`);
-        link.style.visibility = 'hidden';
-        
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        showNotification('✓ Datos exportados exitosamente', 'success');
-    },
+        // AGREGAR el registro a la lista
+        listaRegistros.push(registro);
+    }
+}
 
-    // Convertir datos a formato CSV
-    convertirACSV() {
-        const headers = ['Usuario', 'Horas', 'Frecuencia', 'Estado'];
-        const rows = this.registros.map(r => 
-            [r.usuario, r.horas, r.frecuencia, r.estado].join(',')
-        );
-        
-        return [headers.join(','), ...rows].join('\n');
-    },
+// ========================================
+// MOSTRAR DATOS EN LA TABLA
+// ========================================
+function mostrarTablaMetricas() {
+    // 1. BUSCAR el cuerpo de la tabla en el HTML
+    const tbody = document.getElementById('dataTableBody');
 
-    // Filtrar registros por fecha
-    async filtrarPorFecha(fechaInicio, fechaFin) {
-        try {
-            const data = await API.obtenerMetricasHistoricas(fechaInicio, fechaFin);
-            this.registros = data || [];
-            this.renderTabla();
-            showNotification('Filtro aplicado', 'success');
-        } catch (error) {
-            handleApiError(error, 'Error al filtrar registros');
-        }
-    },
+    // Si no existe la tabla, salir
+    if (!tbody) return;
 
-    // Crear nuevo registro
-    async crearRegistro(datos) {
-        try {
-            const resultado = await API.crearRegistro(datos);
-            
-            if (resultado) {
-                showNotification('✓ Registro creado exitosamente', 'success');
-                await this.cargarRegistros();
-                return true;
-            }
-        } catch (error) {
-            handleApiError(error, 'Error al crear registro');
-            return false;
-        }
-    },
+    // 2. LIMPIAR la tabla (borrar todo lo que había antes)
+    tbody.innerHTML = '';
 
-    // Análisis de datos
-    analizarCondiciones() {
-        // Obtener datos de los gráficos
-        const tempData = Charts.tempData;
-        const humidityData = Charts.humidityData;
+    // 3. Si NO hay registros, mostrar mensaje
+    if (listaRegistros.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="empty-state">Sin datos disponibles</td>
+            </tr>
+        `;
+        return; // Terminar aquí
+    }
 
-        if (tempData.length === 0 || humidityData.length === 0) {
-            return null;
-        }
+    // 4. CREAR una fila para cada registro
+    for (let i = 0; i < listaRegistros.length; i++) {
+        const registro = listaRegistros[i];
 
-        // Calcular promedios
-        const avgTemp = tempData.reduce((a, b) => a + b, 0) / tempData.length;
-        const avgHumidity = humidityData.reduce((a, b) => a + b, 0) / humidityData.length;
+        // Crear la fila (TR = Table Row)
+        const fila = document.createElement('tr');
 
-        // Calcular desviación estándar
-        const stdTemp = Math.sqrt(
-            tempData.reduce((sq, n) => sq + Math.pow(n - avgTemp, 2), 0) / tempData.length
-        );
-        const stdHumidity = Math.sqrt(
-            humidityData.reduce((sq, n) => sq + Math.pow(n - avgHumidity, 2), 0) / humidityData.length
-        );
-
-        // Verificar si está en rango óptimo
-        const tempOptimal = avgTemp >= CONFIG.OPTIMAL_TEMP.min && 
-                           avgTemp <= CONFIG.OPTIMAL_TEMP.max;
-        const humidityOptimal = avgHumidity >= CONFIG.OPTIMAL_HUMIDITY.min && 
-                               avgHumidity <= CONFIG.OPTIMAL_HUMIDITY.max;
-
-        return {
-            temperatura: {
-                promedio: avgTemp.toFixed(1),
-                desviacion: stdTemp.toFixed(1),
-                optimo: tempOptimal,
-                min: Math.min(...tempData).toFixed(1),
-                max: Math.max(...tempData).toFixed(1)
-            },
-            humedad: {
-                promedio: avgHumidity.toFixed(1),
-                desviacion: stdHumidity.toFixed(1),
-                optimo: humidityOptimal,
-                min: Math.min(...humidityData).toFixed(1),
-                max: Math.max(...humidityData).toFixed(1)
-            },
-            condicionesOptimas: tempOptimal && humidityOptimal
-        };
-    },
-
-    // Generar reporte
-    generarReporte() {
-        const analisis = this.analizarCondiciones();
-        if (!analisis) {
-            showNotification('No hay suficientes datos para generar el reporte', 'warning');
-            return;
-        }
-
-        const reporte = `
-REPORTE DE CONDICIONES AMBIENTALES
-Fecha: ${new Date().toLocaleString('es-ES')}
-
-TEMPERATURA:
-- Promedio: ${analisis.temperatura.promedio}°C
-- Mínima: ${analisis.temperatura.min}°C
-- Máxima: ${analisis.temperatura.max}°C
-- Desviación: ${analisis.temperatura.desviacion}°C
-- Estado: ${analisis.temperatura.optimo ? '✓ ÓPTIMO' : '⚠ FUERA DE RANGO'}
-
-HUMEDAD:
-- Promedio: ${analisis.humedad.promedio}%
-- Mínima: ${analisis.humedad.min}%
-- Máxima: ${analisis.humedad.max}%
-- Desviación: ${analisis.humedad.desviacion}%
-- Estado: ${analisis.humedad.optimo ? '✓ ÓPTIMO' : '⚠ FUERA DE RANGO'}
-
-EVALUACIÓN GENERAL: ${analisis.condicionesOptimas ? 
-    'Las condiciones son óptimas para el cultivo de orquídeas' : 
-    'Se requiere ajustar las condiciones ambientales'}
-
-RANGOS ÓPTIMOS:
-- Temperatura: ${CONFIG.OPTIMAL_TEMP.min}°C - ${CONFIG.OPTIMAL_TEMP.max}°C
-- Humedad: ${CONFIG.OPTIMAL_HUMIDITY.min}% - ${CONFIG.OPTIMAL_HUMIDITY.max}%
+        // LLENAR la fila con las columnas (TD = Table Data)
+        fila.innerHTML = `
+            <td>${registro.temperatura} °C</td>
+            <td>${registro.humedad} %</td>
+            <td>${convertirFechaCorta(registro.fechaRegistro)}</td>
+            <td>${registro.horaRegistro}</td>
         `;
 
-        // Crear blob y descargar
-        const blob = new Blob([reporte], { type: 'text/plain;charset=utf-8' });
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        
-        link.setAttribute('href', url);
-        link.setAttribute('download', `reporte_${new Date().toISOString().split('T')[0]}.txt`);
-        link.style.visibility = 'hidden';
-        
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        showNotification('✓ Reporte generado exitosamente', 'success');
+        // AGREGAR la fila a la tabla
+        tbody.appendChild(fila);
     }
-};
+}
+
+// ========================================
+// FUNCIONES AUXILIARES
+// ========================================
+
+// Convertir fecha a formato corto: "19-11-2025"
+function convertirFechaCorta(fecha) {
+    if (!fecha) return '';
+
+    const partes = fecha.split('-'); // Dividir "2025-11-19"
+    const año = partes[0];
+    const mes = partes[1];
+    const dia = partes[2];
+
+    return dia + '-' + mes + '-' + año;
+}

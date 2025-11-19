@@ -1,106 +1,86 @@
-// gestionar todas las llamadas a la API
+// ========================================
+// MÓDULO DE API - SIMPLIFICADO
+// ========================================
+// Este archivo maneja las conexiones con el servidor backend
+// Por ahora está preparado pero usa datos de prueba
+
 const API = {
-    // Método genérico para hacer peticiones
-    async request(url, options = {}) {
-        const defaultOptions = {
+    // Método genérico para hacer peticiones HTTP
+    async request(url, opciones = {}) {
+        const opcionesPorDefecto = {
             headers: {
                 'Content-Type': 'application/json',
             }
         };
 
-        const config = { ...defaultOptions, ...options };
+        const configuracion = { ...opcionesPorDefecto, ...opciones };
 
         try {
-            const response = await fetch(url, config);
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+            const respuesta = await fetch(url, configuracion);
+
+            if (!respuesta.ok) {
+                throw new Error(`Error HTTP: ${respuesta.status}`);
             }
-            
-            return await response.json();
+
+            return await respuesta.json();
+
         } catch (error) {
             console.error('Error en la petición:', error);
             throw error;
         }
     },
 
-    // ===== CALENDARIO =====  
+    // ===== CALENDARIO =====
     async obtenerCalendarios() {
-        return await this.request(getApiUrl('CALENDARIO')); 
+        // Por ahora retornamos null para usar datos de prueba
+        // Cuando tengas backend, descomenta la siguiente línea:
+        // return await this.request(getApiUrl('CALENDARIO'));
+        return null;
     },
 
     async crearCalendario(datos) {
-        return await this.request(getApiUrl('CALENDARIO'), {
-            method: 'POST',
-            body: JSON.stringify(datos)
-        });
-    },
-
-    async actualizarCalendario(id, datos) {
-        return await this.request(`${getApiUrl('CALENDARIO')}/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify(datos)
-        });
-    },
-
-    async eliminarCalendario(id) {
-        return await this.request(`${getApiUrl('CALENDARIO')}/${id}`, {
-            method: 'DELETE'
-        });
+        // Por ahora retornamos true (simular éxito)
+        // Cuando tengas backend, descomenta:
+        // return await this.request(getApiUrl('CALENDARIO'), {
+        //     method: 'POST',
+        //     body: JSON.stringify(datos)
+        // });
+        console.log('Calendario creado (modo prueba):', datos);
+        return true;
     },
 
     // ===== MÉTRICAS =====
     async obtenerMetricas(filtros = {}) {
-        const params = new URLSearchParams(filtros);
-        return await this.request(`${getApiUrl('METRICAS')}?${params}`);
-    },
-
-    async obtenerMetricasHistoricas(fechaInicio, fechaFin) {
-        const params = new URLSearchParams({
-            fechaInicio,
-            fechaFin
-        });
-        return await this.request(`${getApiUrl('METRICAS')}/historico?${params}`);
+        // Por ahora retornamos null para usar datos de prueba
+        // Cuando tengas backend, descomenta:
+        // const params = new URLSearchParams(filtros);
+        // return await this.request(`${getApiUrl('METRICAS')}?${params}`);
+        return null;
     },
 
     // ===== SENSORES =====
-    async obtenerEstadoSensores() {
-        return await this.request(getApiUrl('SENSORES'));
-    },
-
     async sincronizarSensores(estado) {
-        return await this.request(`${getApiUrl('SENSORES')}/sincronizar`, {
-            method: 'POST',
-            body: JSON.stringify({ activo: estado })
-        });
+        // Por ahora solo mostramos en consola
+        // Cuando tengas backend, descomenta:
+        // return await this.request(`${getApiUrl('SENSORES')}/sincronizar`, {
+        //     method: 'POST',
+        //     body: JSON.stringify({ activo: estado })
+        // });
+        console.log('Sensores sincronizados (modo prueba):', estado);
+        return { exito: true };
     },
 
     async obtenerDatosSensor(tipo) {
-        return await this.request(`${getApiUrl('SENSORES')}/${tipo}`);
-    },
-
-    // ===== REGISTROS =====
-    async obtenerRegistros(params = {}) {
-        const queryParams = new URLSearchParams(params);
-        return await this.request(`${getApiUrl('REGISTROS')}?${queryParams}`);
-    },
-
-    async crearRegistro(datos) {
-        return await this.request(getApiUrl('REGISTROS'), {
-            method: 'POST',
-            body: JSON.stringify(datos)
-        });
+        // Por ahora retornamos null para usar simulación
+        // Cuando tengas backend, descomenta:
+        // return await this.request(`${getApiUrl('SENSORES')}/${tipo}`);
+        return null;
     }
 };
 
-// Función auxiliar para manejar errores de API
+// Función para manejar errores de API
+// Esta función ya no es tan necesaria porque ahora siempre usamos datos de prueba
 function handleApiError(error, mensaje = 'Error al conectar con el servidor') {
     console.error(mensaje, error);
-    showNotification(mensaje, 'error');
-    
-    // En desarrollo, si el servidor no está disponible, usar datos de prueba
-    if (error.message.includes('Failed to fetch')) {
-        console.warn('Usando datos de prueba - servidor no disponible');
-        return null;
-    }
+    mostrarNotificacion(mensaje, 'error');
 }
