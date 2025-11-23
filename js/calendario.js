@@ -1,185 +1,213 @@
-
 let listaCalendarios = [];
+let listaCalendariosOriginal = []; 
 
-
-// mostrar datos al cargar la pagina
-function iniciarCalendario() {
-    
+ 
+async function iniciarCalendario() {
     const botonGuardar = document.getElementById('btnGuardarRiego');
     botonGuardar.addEventListener('click', guardarNuevoCalendario);
+    
+     
+    configurarFiltros();
+
+    
+    await cargarCalendariosDesdeAPI();
 
     
     mostrarTablaCalendarios();
 }
 
-
-// guardar nuevo registro
-function guardarNuevoCalendario() {
+ 
+function configurarFiltros() {
+    const btnFiltrar = document.getElementById('btnFiltrarCalendario');
+    const btnLimpiar = document.getElementById('btnLimpiarCalendario');
     
+    if (btnFiltrar) {
+        btnFiltrar.addEventListener('click', aplicarFiltros);
+    }
+    
+    if (btnLimpiar) {
+        btnLimpiar.addEventListener('click', limpiarFiltros);
+    }
+}
+
+ 
+function aplicarFiltros() {
+    
+    const fechaRegistro = document.getElementById('filtroFechaRegistro').value;
+    const frecuencia = document.getElementById('filtroFrecuencia').value;
+    
+    console.log('Aplicando filtros:', {fechaRegistro, frecuencia});
+    
+     
+    if (!fechaRegistro && !frecuencia) {
+        listaCalendarios = [...listaCalendariosOriginal];
+        mostrarTablaCalendarios();
+        mostrarNotificacion('Mostrando todos los calendarios', 'info');
+        return;
+    }
+    
+     
+    listaCalendarios = listaCalendariosOriginal.filter(calendario => {
+        let cumpleFiltro = true;
+        
+         
+        if (fechaRegistro && calendario.fechaRegistro) {
+             
+            const fechaCalendario = convertirFechaParaComparar(calendario.fechaRegistro);
+            if (fechaCalendario !== fechaRegistro) {
+                cumpleFiltro = false;
+            }
+        }
+        
+         
+        if (frecuencia && calendario.frecuenciaHoras) {
+            if (calendario.frecuenciaHoras !== parseInt(frecuencia)) {
+                cumpleFiltro = false;
+            }
+        }
+        
+        return cumpleFiltro;
+    });
+    
+     
+    mostrarTablaCalendarios();
+    mostrarNotificacion(`Se encontraron ${listaCalendarios.length} calendarios`, 'success');
+}
+
+ 
+function limpiarFiltros() {
+    
+    document.getElementById('filtroFechaRegistro').value = '';
+    document.getElementById('filtroFrecuencia').value = '';
+    
+    
+    listaCalendarios = [...listaCalendariosOriginal];
+    
+  
+    mostrarTablaCalendarios();
+    mostrarNotificacion('Filtros limpiados', 'info');
+}
+
+
+function convertirFechaParaComparar(fechaDDMMYYYY) {
+    if (!fechaDDMMYYYY) return '';
+    const [dia, mes, año] = fechaDDMMYYYY.split('-');
+    return `${año}-${mes}-${dia}`;
+}
+
+
+async function cargarCalendariosDesdeAPI() {
+    const datos = await listarCalendarios();
+
+    if (datos && datos.length > 0) {
+        listaCalendariosOriginal = datos;  
+        listaCalendarios = [...datos];    
+        console.log('Calendarios cargados:', datos);
+    }
+}
+
+
+async function guardarNuevoCalendario() {
+     
     const fechaDesde = document.getElementById('fechaDesde').value;
     const fechaHasta = document.getElementById('fechaHasta').value;
     const frecuenciaHora = document.getElementById('frecuenciaHora').value;
 
-    
+     
     if (!fechaDesde || !fechaHasta || !frecuenciaHora) {
         mostrarNotificacion('Por favor completa todos los campos', 'warning');
-        return; 
-    }
-
-    // validacion de fechas
-    const fechaInicio = new Date(fechaDesde);
-    const fechaFin = new Date(fechaHasta);
-
-    if (fechaInicio > fechaFin) {
-        mostrarNotificacion('La fecha de inicio debe ser antes de la fecha final', 'error');
-        return; 
-    }
-
-    // encadenanamiento valor + hora(s)
-    let textoFrecuencia = frecuenciaHora + ' hora';
-    if (frecuenciaHora > 1) {
-        textoFrecuencia = frecuenciaHora + ' horas';
-    }
-
-    // nuevo calendario
-    const nuevoCalendario = {
-        id: Date.now(), 
-        fechaRegistro: obtenerFechaHoy(),
-        fechaDesde: fechaDesde,
-        fechaHasta: fechaHasta,
-        frecuencia: textoFrecuencia,
-        activo: true 
-    };
- 
-    listaCalendarios.push(nuevoCalendario);
-
-     
-    mostrarTablaCalendarios();
-
-    
-    limpiarFormularioCalendario();
-
-     
-    mostrarNotificacion('✓ Calendario guardado exitosamente', 'success');
-}
-
-// mostrar calendarios en la tabla
-function mostrarTablaCalendarios() {
-     
-    const tbody = document.getElementById('calendarioTableBody');
-
-
-    tbody.innerHTML = '';
-
-    
-    if (listaCalendarios.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" class="empty-state">No hay calendarios programados</td>
-            </tr>
-        `;
         return;
     }
 
-    // crear una fila por cada calendario
-    for (let i = 0; i < listaCalendarios.length; i++) {
-        const calendario = listaCalendarios[i];
+     
+    if (new Date(fechaDesde) > new Date(fechaHasta)) {
+        mostrarNotificacion('La fecha de inicio debe ser antes de la fecha final', 'error');
+        return;
+    }
+
+     
+    const resultado = await crearCalendario(fechaDesde, fechaHasta, frecuenciaHora);
+
+    if (resultado) {
+        
+        await cargarCalendariosDesdeAPI();
 
          
+        mostrarTablaCalendarios();
+
+         
+        document.getElementById('fechaDesde').value = '';
+        document.getElementById('fechaHasta').value = '';
+        document.getElementById('frecuenciaHora').value = '1';
+    }
+}
+
+ 
+function mostrarTablaCalendarios() {
+    const tbody = document.getElementById('calendarioTableBody');
+    tbody.innerHTML = '';
+
+     
+    if (listaCalendarios.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No hay calendarios programados</td></tr>';
+        return;
+    }
+
+     
+    listaCalendarios.forEach(calendario => {
         const fila = document.createElement('tr');
-
-        // id para el boton on/off
         const idBoton = 'status-' + calendario.id;
+        const checked = calendario.activo ? 'checked' : '';
 
-        // ver si esta encendido 
-        let checkedTexto = '';
-        if (calendario.activo === true) {
-            checkedTexto = 'checked';
-        }
-
-        // llenar la fila 
         fila.innerHTML = `
-            <td>${convertirFechaLarga(calendario.fechaRegistro)}</td>
-            <td>${convertirFechaCorta(calendario.fechaDesde)}</td>
-            <td>${convertirFechaCorta(calendario.fechaHasta)}</td>
-            <td>${calendario.frecuencia}</td>
+            <td>${calendario.fechaRegistro || 'N/A'}</td>
+            <td>${calendario.fechaInicio || 'N/A'}</td>
+            <td>${calendario.fechaFin || 'N/A'}</td>
+            <td>${calendario.frecuenciaHoras} ${calendario.frecuenciaHoras == 1 ? 'hora' : 'horas'}</td>
             <td class="td-toggle">
                 <div class="status-toggle">
-                    <input type="checkbox" id="${idBoton}" class="status-input" ${checkedTexto}>
+                    <input type="checkbox"
+                           id="${idBoton}"
+                           class="status-input"
+                           ${checked}
+                           onchange="cambiarEstadoCalendario(${calendario.id}, this.checked)">
                     <label for="${idBoton}" class="status-label">
                         <span class="status-slider"></span>
                     </label>
                 </div>
             </td>
             <td class="td-toggle">
+                <button class="btn-eliminar" onclick="eliminarCalendarioUI(${calendario.id})">🗑️</button>
             </td>
         `;
 
-        
         tbody.appendChild(fila);
-    }
+    });
 }
 
  
-function limpiarFormularioCalendario() {
-    document.getElementById('fechaDesde').value = '';
-    document.getElementById('fechaHasta').value = '';
-    document.getElementById('frecuenciaHora').value = '1';
-}
-
-// obtener fecha de hoy
-function obtenerFechaHoy() {
-    const hoy = new Date();
-    const año = hoy.getFullYear();
-    const mes = hoy.getMonth() + 1;
-    const dia = hoy.getDate();
-
-    // agregar cero si es menor a 10 (ejemplo: 5 -> 05)
-    let mesTexto = mes.toString();
-    if (mes < 10) {
-        mesTexto = '0' + mes;
+async function cambiarEstadoCalendario(id, nuevoEstado) {
+    if (nuevoEstado) {
+        await activarCalendario(id);
+    } else {
+        await desactivarCalendario(id);
     }
-
-    let diaTexto = dia.toString();
-    if (dia < 10) {
-        diaTexto = '0' + dia;
-    }
-
-    return año + '-' + mesTexto + '-' + diaTexto;
-}
-
-// convertir fecha a texto  
-function convertirFechaLarga(fecha) {
-    if (!fecha) return '';
-
-    // separar la fecha  
-    const partes = fecha.split('-');
-    const año = partes[0];
-    const mes = partes[1];
-    const dia = partes[2];
 
     
-    const meses = [
-        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
-    ];
-
-    // convertir numero de mes a nombre  
-    const numeroMes = parseInt(mes);
-    const nombreMes = meses[numeroMes - 1];
-
-    return dia + ' de ' + nombreMes + ' ' + año;
+    await cargarCalendariosDesdeAPI();
+    mostrarTablaCalendarios();
 }
 
-// convertir fecha a formato corto 
-function convertirFechaCorta(fecha) {
-    if (!fecha) return '';
+ 
+async function eliminarCalendarioUI(id) {
+     
+    if (confirm('¿Estás seguro de eliminar este calendario?')) {
+        const resultado = await eliminarCalendario(id);
 
-    // separar la fecha   
-    const partes = fecha.split('-');
-    const año = partes[0];
-    const mes = partes[1];
-    const dia = partes[2];
-
-    return dia + '-' + mes + '-' + año;
+        if (resultado) {
+            
+            await cargarCalendariosDesdeAPI();
+            mostrarTablaCalendarios();
+        }
+    }
 }

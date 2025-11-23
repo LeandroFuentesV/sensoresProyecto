@@ -1,86 +1,235 @@
-// ========================================
-// MÓDULO DE API - SIMPLIFICADO
-// ========================================
-// Este archivo maneja las conexiones con el servidor backend
-// Por ahora está preparado pero usa datos de prueba
 
-const API = {
-    // Método genérico para hacer peticiones HTTP
-    async request(url, opciones = {}) {
-        const opcionesPorDefecto = {
-            headers: {
-                'Content-Type': 'application/json',
-            }
-        };
+const API_URL = 'http://20.171.31.1:8080/api';
 
-        const configuracion = { ...opcionesPorDefecto, ...opciones };
+function convertirFormatoFecha(fechaISO) {
+    if (!fechaISO) return '';
+    const [año, mes, dia] = fechaISO.split('-');
+    return `${dia}-${mes}-${año}`;
+}
 
-        try {
-            const respuesta = await fetch(url, configuracion);
+async function obtenerUltimasLecturas() {
+    try {
+        const response = await fetch(`${API_URL}/sensores/latest`);
 
-            if (!respuesta.ok) {
-                throw new Error(`Error HTTP: ${respuesta.status}`);
-            }
-
-            return await respuesta.json();
-
-        } catch (error) {
-            console.error('Error en la petición:', error);
-            throw error;
+        if (!response.ok) {
+            throw new Error('Error al obtener lecturas');
         }
-    },
 
-    // ===== CALENDARIO =====
-    async obtenerCalendarios() {
-        // Por ahora retornamos null para usar datos de prueba
-        // Cuando tengas backend, descomenta la siguiente línea:
-        // return await this.request(getApiUrl('CALENDARIO'));
-        return null;
-    },
+        const datos = await response.json();
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al cargar los datos de sensores', 'error');
+        return [];
+    }
+}
 
-    async crearCalendario(datos) {
-        // Por ahora retornamos true (simular éxito)
-        // Cuando tengas backend, descomenta:
-        // return await this.request(getApiUrl('CALENDARIO'), {
-        //     method: 'POST',
-        //     body: JSON.stringify(datos)
-        // });
-        console.log('Calendario creado (modo prueba):', datos);
-        return true;
-    },
+/**
+ * Obtener historial completo de sensores
+ */
+async function obtenerHistorialCompleto() {
+    try {
+        const response = await fetch(`${API_URL}/sensores/historial`);
 
-    // ===== MÉTRICAS =====
-    async obtenerMetricas(filtros = {}) {
-        // Por ahora retornamos null para usar datos de prueba
-        // Cuando tengas backend, descomenta:
-        // const params = new URLSearchParams(filtros);
-        // return await this.request(`${getApiUrl('METRICAS')}?${params}`);
-        return null;
-    },
+        if (!response.ok) {
+            throw new Error('Error al obtener historial');
+        }
 
-    // ===== SENSORES =====
-    async sincronizarSensores(estado) {
-        // Por ahora solo mostramos en consola
-        // Cuando tengas backend, descomenta:
-        // return await this.request(`${getApiUrl('SENSORES')}/sincronizar`, {
-        //     method: 'POST',
-        //     body: JSON.stringify({ activo: estado })
-        // });
-        console.log('Sensores sincronizados (modo prueba):', estado);
-        return { exito: true };
-    },
+        const datos = await response.json();
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al cargar el historial', 'error');
+        return [];
+    }
+}
 
-    async obtenerDatosSensor(tipo) {
-        // Por ahora retornamos null para usar simulación
-        // Cuando tengas backend, descomenta:
-        // return await this.request(`${getApiUrl('SENSORES')}/${tipo}`);
+
+async function registrarLectura(temperatura, humedad) {
+    try {
+        const response = await fetch(`${API_URL}/sensores/registrar`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                temperatura: temperatura,
+                humedad: humedad
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('Error al registrar lectura');
+        }
+
+        const datos = await response.json();
+        mostrarNotificacion('✓ Lectura registrada exitosamente', 'success');
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al registrar la lectura', 'error');
         return null;
     }
-};
+}
 
-// Función para manejar errores de API
-// Esta función ya no es tan necesaria porque ahora siempre usamos datos de prueba
-function handleApiError(error, mensaje = 'Error al conectar con el servidor') {
-    console.error(mensaje, error);
-    mostrarNotificacion(mensaje, 'error');
+
+async function crearCalendario(fechaInicio, fechaFin, frecuenciaHoras) {
+    try {
+        
+        const fechaInicioFormateada = convertirFormatoFecha(fechaInicio);
+        const fechaFinFormateada = convertirFormatoFecha(fechaFin);
+        
+        
+        const response = await fetch(`${API_URL}/calendario/crear`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                fechaInicio: fechaInicioFormateada,
+                fechaFin: fechaFinFormateada,
+                frecuenciaHoras: parseInt(frecuenciaHoras),
+                activo: true
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('Error al crear calendario');
+        }
+
+        const datos = await response.json();
+        mostrarNotificacion('✓ Calendario creado exitosamente', 'success');
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al crear el calendario', 'error');
+        return null;
+    }
+}
+
+/**
+ * Obtener lista de todos los calendarios
+ */
+async function listarCalendarios() {
+    try {
+        const response = await fetch(`${API_URL}/calendario/listar`);
+
+        if (!response.ok) {
+            throw new Error('Error al listar calendarios');
+        }
+
+        const datos = await response.json();
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al cargar los calendarios', 'error');
+        return [];
+    }
+}
+
+
+async function filtrarCalendarios(inicio, fin) {
+    try {
+        const response = await fetch(
+            `${API_URL}/calendario/filtrar?inicio=${inicio}&fin=${fin}`
+        );
+
+        if (!response.ok) {
+            throw new Error('Error al filtrar calendarios');
+        }
+
+        const datos = await response.json();
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al filtrar los calendarios', 'error');
+        return [];
+    }
+}
+
+
+async function actualizarCalendario(id, datos) {
+    try {
+        const response = await fetch(`${API_URL}/calendario/actualizar/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datos)
+        });
+
+        if (!response.ok) {
+            throw new Error('Error al actualizar calendario');
+        }
+
+        const resultado = await response.json();
+        mostrarNotificacion('✓ Calendario actualizado exitosamente', 'success');
+        return resultado;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al actualizar el calendario', 'error');
+        return null;
+    }
+}
+
+
+async function activarCalendario(id) {
+    try {
+        const response = await fetch(`${API_URL}/calendario/activar/${id}`, {
+            method: 'PUT'
+        });
+
+        if (!response.ok) {
+            throw new Error('Error al activar calendario');
+        }
+
+        const datos = await response.json();
+        mostrarNotificacion('✓ Calendario activado', 'success');
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al activar el calendario', 'error');
+        return null;
+    }
+}
+
+
+async function desactivarCalendario(id) {
+    try {
+        const response = await fetch(`${API_URL}/calendario/desactivar/${id}`, {
+            method: 'PUT'
+        });
+
+        if (!response.ok) {
+            throw new Error('Error al desactivar calendario');
+        }
+
+        const datos = await response.json();
+        mostrarNotificacion('Calendario desactivado', 'info');
+        return datos;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al desactivar el calendario', 'error');
+        return null;
+    }
+}
+
+
+async function eliminarCalendario(id) {
+    try {
+        const response = await fetch(`${API_URL}/calendario/eliminar/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) {
+            throw new Error('Error al eliminar calendario');
+        }
+
+        mostrarNotificacion('✓ Calendario eliminado exitosamente', 'success');
+        return true;
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarNotificacion('Error al eliminar el calendario', 'error');
+        return false;
+    }
 }

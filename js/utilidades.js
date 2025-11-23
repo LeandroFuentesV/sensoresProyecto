@@ -1,13 +1,4 @@
-// ========================================
-// FUNCIONES DE UTILIDAD
-// ========================================
-// Funciones que se usan en varias partes del proyecto
 
-// ========================================
-// MOSTRAR NOTIFICACIONES
-// ========================================
-// Muestra un mensaje en la pantalla por 3 segundos
-// Tipos: 'success' (verde), 'error' (rojo), 'warning' (amarillo), 'info' (azul)
 function mostrarNotificacion(mensaje, tipo) {
     // Si no se especifica tipo, usar 'info' por defecto
     if (!tipo) {
@@ -31,12 +22,12 @@ function mostrarNotificacion(mensaje, tipo) {
     toast.classList.add('show', tipo);
 
     // Ocultar después de 3 segundos
-    setTimeout(function() {
+    setTimeout(function () {
         toast.classList.remove('show');
     }, 3000);
 
     // Quitar el tipo después de 3.5 segundos
-    setTimeout(function() {
+    setTimeout(function () {
         toast.classList.remove(tipo);
     }, 3500);
 }
